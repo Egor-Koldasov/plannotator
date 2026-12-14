@@ -1,8 +1,21 @@
 # Plannotator agent guidance
 
+## Personal fork
+
+This is my personal fork of Plannotator. I use it for my own reviews and delegate improvements to coding agents. When I describe something I dislike, investigate it, make the requested change, and test the result. My preferences take priority over upstream product choices. Use the upstream guidance below for technical context. Keep changes local unless I ask you to publish them.
+
+Work on `main` for both local and server use. Keep machine-specific settings and launchers out of Git. `origin` is my fork and `upstream` is `backnotprop/plannotator`. For upstream updates, fetch upstream, merge the chosen release tag or `upstream/main` on a temporary branch from `main`, rebuild and test, then fast-forward `main`. Push only to `origin` when requested.
+
 Plannotator is a plan review UI for Claude Code that intercepts `ExitPlanMode` via hooks, letting users approve or request changes with annotated feedback. It also provides code review for git diffs and annotation of arbitrary Markdown files.
 
 This file is a map. The full guidance lives in focused guides under [`docs/agent-guides/`](docs/agent-guides/). Read the hard rules below, then the guide for the code or behavior you are changing. `CLAUDE.md` is a symlink to this file; `packages/ui/AGENTS.md` adds guidance scoped to `packages/ui/`.
+
+## Review workflow
+
+- After UI edits, rebuild in the order below and start a fresh review from the repository being reviewed. The code diff UI lives in `packages/review-editor/`.
+- For multi-agent reviews, keep each reviewer’s `source` and `author` distinct. Add a combined summary and the implementer’s inline explanations. Leave the final decision to the human.
+- POST each inline comment to `/api/external-annotations` with `source`, `author`, `text`, `scope: "line"`, `filePath`, `side` (`new` or `old`), `lineStart` and `lineEnd`. For one line, set both numbers to that line.
+- To link a reply, PATCH `/api/external-annotations?id=<reply-id>` with `{"inReplyTo":"<parent-id>"}` using the IDs returned by POST. Include speaker names for diff views that show flat comments.
 
 ## Hard rules (read before touching anything)
 
